@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>EcoQuest – Your Adventure. Our Planet.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #4CAF50;
+    --green-dark: #2E7D32;
+    --green-border: #388E3C;
+    --blue: #2196F3;
+    --blue-dark: #1565C0;
+    --sky: #87CEEB;
+    --yellow: #FFC107;
+    --orange: #FF9800;
+    --red: #F44336;
+    --amber: #F59E0B;
+    --amber-dark: #B45309;
+    --white: #ffffff;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-400: #9CA3AF;
+    --gray-700: #374151;
+    --gray-800: #1F2937;
+    --fredoka: 'Fredoka', sans-serif;
+    --nunito: 'Nunito', sans-serif;
+  }
+
+  body {
+    font-family: var(--nunito);
+    background: #e0f2fe;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* ── APP SHELL ── */
+  #app {
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    max-height: 900px;
+    background: linear-gradient(to bottom, #7dd3fc, #e0f2fe);
+    border-radius: 2.5rem;
+    border: 10px solid #1f2937;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+    transform: translateZ(0);
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: absolute;
+    top: 0; left: 0;
+    background: linear-gradient(to bottom, #7dd3fc, #bae6fd);
+  }
+  .screen.active { display: flex; }
+
+  /* ── SCROLLBAR ── */
+  .screen::-webkit-scrollbar { width: 4px; }
+  .screen::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.4); border-radius: 4px; }
+
+  /* ══════════════════════════════════════
+     LOGIN SCREEN
+  ══════════════════════════════════════ */
+  #screen-login {
+    background: linear-gradient(to bottom, #7dd3fc 0%, #86efac 60%, #4ade80 100%);
+    align-items: center;
+    justify-content: flex-start;
+    padding-bottom: 2rem;
+  }
+
+  .login-bg-top {
+    width: 100%;
+    text-align: center;
+    padding: 2rem 1rem 0;
+    position: relative;
+  }
+
+  .sun {
+    position: absolute;
+    top: 1.2rem; right: 1.5rem;
+    font-size: 3rem;
+    animation: spin-slow 10s linear infinite;
+  }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+  .logo-eco {
+    font-family: var(--fredoka);
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--green);
+    -webkit-text-stroke: 2px var(--green-dark);
+    text-shadow: 0 4px 0 var(--green-dark);
+    letter-spacing: -1px;
+  }
+  .logo-quest {
+    font-family: var(--fredoka);
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--blue);
+    -webkit-text-stroke: 2px var(--blue-dark);
+    text-shadow: 0 4px 0 var(--blue-dark);
+    letter-spacing: -1px;
+  }
+  .logo-leaf {
+    font-size: 1.5rem;
+    position: relative;
+    top: -0.8rem;
+  }
+
+  .tagline-banner {
+    display: inline-block;
+    background: #92400e;
+    color: #fef3c7;
+    font-family: var(--fredoka);
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.35rem 1.5rem;
+    border-radius: 1rem;
+    border: 3px solid #78350f;
+    box-shadow: 0 3px 0 #451a03;
+    margin-bottom: 0.5rem;
+  }
+
+  .mascot-earth {
+    font-size: 6rem;
+    animation: bounce 2s ease-in-out infinite;
+    display: block;
+    margin: 0 auto 0.5rem;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .login-card {
+    background: white;
+    border-radius: 2rem;
+    padding: 1.75rem 1.5rem;
+    margin: 0 1.25rem;
+    width: calc(100% - 2.5rem);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  }
+
+  .login-card h2 {
+    font-family: var(--fredoka);
+    font-size: 1.6rem;
+    color: var(--green-dark);
+    text-align: center;
+    margin-bottom: 0.25rem;
+  }
+  .login-card p {
+    font-size: 0.9rem;
+    color: var(--gray-400);
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .heart { color: var(--red); display: block; text-align: center; font-size: 1.2rem; margin-bottom: 1rem; }
+
+  .input-wrap {
+    position: relative;
+    margin-bottom: 0.85rem;
+  }
+  .input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.1rem;
+  }
+  .input-wrap input {
+    width: 100%;
+    background: white;
+    border: 3px solid var(--gray-200);
+    border-radius: 1.25rem;
+    padding: 0.9rem 1rem 0.9rem 2.8rem;
+    font-size: 1rem;
+    font-family: var(--nunito);
+    font-weight: 700;
+    color: var(--gray-700);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-wrap input:focus { border-color: var(--blue); }
+  .eye-btn {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--green);
+  }
+
+  .btn-green {
+    width: 100%;
+    padding: 1rem;
+    background: var(--green);
+    color: white;
+    font-family: var(--fredoka);
+    font-size: 1.3rem;
+    font-weight: 700;
+    border: 3px solid var(--green-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 5px 0 var(--green-dark);
+    cursor: pointer;
+    transition: all 0.1s;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .btn-green:active:not(:disabled) { box-shadow: 0 0 0 var(--green-dark); transform: translateY(5px); }
+  .btn-green:disabled { filter: grayscale(1); cursor: not-allowed; opacity: 0.6; }
+
+  .btn-guest {
+    width: 100%;
+    padding: 1rem;
+    background: white;
+    color: var(--blue);
+    font-family: var(--fredoka);
+    font-size: 1.3rem;
+    font-weight: 700;
+    border: 3px solid var(--blue);
+    border-radius: 1.25rem;
+    box-shadow: 0 5px 0 var(--blue-dark);
+    cursor: pointer;
+    transition: all 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .btn-guest:active { box-shadow: 0 0 0 var(--blue-dark); transform: translateY(5px); }
+
+  .register-hint {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--gray-700);
+    font-weight: 700;
+  }
+  .register-hint span {
+    color: var(--green-dark);
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .critters {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 1.5rem 0;
+    font-size: 3rem;
+  }
+
+  /* ══════════════════════════════════════
+     TOP BAR (shared)
+  ══════════════════════════════════════ */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid rgba(255,255,255,0.6);
+    flex-shrink: 0;
+  }
+  .top-bar .logo-small {
+    font-family: var(--fredoka);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--green-dark);
+  }
+  .top-bar .logo-small span { color: var(--blue); }
+  .stats-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .stat-chip {
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 2rem;
+    padding: 0.3rem 0.75rem;
+    font-family: var(--fredoka);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-700);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .gear-btn {
+    background: white;
+    border: 3px solid var(--gray-200);
+    border-radius: 50%;
+    width: 2.5rem; height: 2.5rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+  }
+
+  /* ══════════════════════════════════════
+     HOME SCREEN
+  ══════════════════════════════════════ */
+  #screen-home {
+    /* Removed padding-bottom to allow sticky elements to handle spacing */
+  }
+
+  .home-hero {
+    text-align: center;
+    padding: 0.5rem 1rem 0;
+    position: relative;
+  }
+  .home-hero .user-avatar {
+    position: absolute;
+    left: 1rem; top: 0.5rem;
+    display: flex; flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .avatar-circle {
+    width: 3rem; height: 3rem;
+    background: var(--amber);
+    border: 3px solid var(--amber-dark);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+  }
+  .avatar-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--gray-700);
+    background: white;
+    border-radius: 0.5rem;
+    padding: 0.1rem 0.4rem;
+  }
+
+  .home-logo {
+    font-family: var(--fredoka);
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.2rem;
+  }
+  .home-logo .eco { color: var(--green); -webkit-text-stroke: 1.5px var(--green-dark); text-shadow: 0 3px 0 var(--green-dark); }
+  .home-logo .quest { color: var(--blue); -webkit-text-stroke: 1.5px var(--blue-dark); text-shadow: 0 3px 0 var(--blue-dark); }
+
+  .home-tagline-wrapper {
+    position: sticky;
+    bottom: 5.2rem;
+    width: 100%;
+    text-align: center;
+    z-index: 900;
+    pointer-events: none;
+    margin-top: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .home-tagline {
+    pointer-events: auto;
+    display: inline-block;
+    background: #92400e;
+    color: #fef3c7;
+    font-family: var(--fredoka);
+    font-size: 0.85rem;
+    padding: 0.25rem 1rem;
+    border-radius: 1rem;
+    border: 2px solid #78350f;
+    box-shadow: 0 2px 0 #451a03;
+  }
+
+  .earth-hero-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.5rem 0 1.5rem;
+    position: relative;
+    z-index: 10;
+  }
+  
+  .earth-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .earth-mascot {
+    font-size: 7.5rem;
+    animation: bounce-float 3s ease-in-out infinite;
+    display: block;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));
+  }
+  
+  @keyframes bounce-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  
+  .speech-bubble {
+    position: absolute;
+    left: 80%;
+    top: 15%;
+    background: white;
+    border-radius: 1.25rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    font-family: var(--nunito);
+    font-weight: 800;
+    color: var(--gray-700);
+    width: max-content;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    text-align: center;
+    line-height: 1.3;
+    border: none;
+    pointer-events: none;
+  }
+  
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 8px 10px 8px 0;
+    border-style: solid;
+    border-color: transparent white transparent transparent;
+  }
+  
+  .sb-greeting {
+    color: var(--green-dark);
+    font-family: var(--fredoka);
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  
+  .sb-heart {
+    color: var(--green);
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 1.1rem;
+  }
+
+  /* Quest tiles grid */
+  .quest-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .quest-tile {
+    border-radius: 1.5rem;
+    border: 3px solid rgba(0,0,0,0.12);
+    box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    min-height: 6rem;
+  }
+  .quest-tile:active { transform: scale(0.95); box-shadow: 0 0 0 rgba(0,0,0,0.1); }
+  .quest-tile.green { background: var(--green); border-color: var(--green-border); box-shadow: 0 5px 0 var(--green-dark); }
+  .quest-tile.yellow { background: var(--yellow); border-color: #e6a800; box-shadow: 0 5px 0 #b37f00; }
+  .quest-tile.blue { background: var(--blue); border-color: #1976D2; box-shadow: 0 5px 0 var(--blue-dark); }
+  .quest-tile.orange { background: var(--orange); border-color: #e65100; box-shadow: 0 5px 0 #bf360c; }
+
+  .tile-icon {
+    width: 3.5rem; height: 3.5rem;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    border: 2px solid rgba(255,255,255,0.5);
+  }
+  .tile-label {
+    font-family: var(--fredoka);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    line-height: 1.2;
+  }
+
+  /* Stats card */
+  .stats-card {
+    margin: 0.5rem 1rem;
+    background: white;
+    border-radius: 1.5rem;
+    padding: 1rem;
+    border: 3px solid var(--gray-200);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.06);
+  }
+  .planet-health-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.4rem;
+  }
+  .ph-label {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--gray-700);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .ph-pct {
+    font-family: var(--fredoka);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .progress-bar {
+    width: 100%;
+    height: 12px;
+    background: var(--gray-200);
+    border-radius: 1rem;
+    overflow: hidden;
+    margin-bottom: 0.3rem;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--green), #86efac);
+    border-radius: 1rem;
+    transition: width 0.5s ease;
+  }
+  .ph-sub {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gray-400);
+  }
+  .coins-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    border-top: 2px solid var(--gray-100);
+    padding-top: 0.5rem;
+  }
+  .coin-icon { font-size: 1.5rem; }
+  .coin-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gray-400);
+  }
+  .coin-val {
+    font-family: var(--fredoka);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--gray-800);
+  }
+  .coin-plus {
+    background: var(--green);
+    color: white;
+    border-radius: 50%;
+    width: 1.5rem; height: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 900;
+    cursor: pointer;
+    border: 2px solid var(--green-dark);
+  }
+
+  /* Badges strip */
+  .badges-section {
+    margin: 0 1rem 0.5rem;
+  }
+  .badges-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .badges-title {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--gray-700);
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+  .view-all {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--green-dark);
+    cursor: pointer;
+  }
+  .badges-row {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+  .badge-chip {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 1rem;
+    padding: 0.5rem 0.75rem;
+    min-width: 4.5rem;
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--gray-700);
+    text-align: center;
+  }
+  .badge-icon { font-size: 1.6rem; }
+
+  /* ══════════════════════════════════════
+     BOTTOM NAV
+  ══════════════════════════════════════ */
+  .bottom-nav {
+    position: sticky;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 3px solid var(--gray-200);
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 0.6rem 0.5rem 0.8rem;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    z-index: 1000;
+    box-shadow: 0 -8px 20px rgba(0,0,0,0.06);
+    margin-top: auto;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--gray-400);
+    cursor: pointer;
+    transition: color 0.15s;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.75rem;
+    min-width: 3rem;
+    text-align: center;
+  }
+  .nav-item .nav-icon { font-size: 1.4rem; }
+  .nav-item.active {
+    color: var(--green);
+    background: #f0fdf4;
+  }
+  .nav-item .nav-badge {
+    background: var(--red);
+    color: white;
+    border-radius: 50%;
+    width: 1.1rem; height: 1.1rem;
+    font-size: 0.6rem;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    position: absolute;
+    top: -0.2rem; right: -0.2rem;
+  }
+  .nav-icon-wrap { position: relative; }
+
+  /* ══════════════════════════════════════
+     QUESTS SCREEN
+  ══════════════════════════════════════ */
+  #screen-quests {
+    /* Padding bottom handled by sticky nav */
+  }
+  .quests-hero {
+    text-align: center;
+    padding: 1rem;
+  }
+  .screen-title {
+    font-family: var(--fredoka);
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    margin-bottom: 0.25rem;
+  }
+  .quest-list {
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .quest-card {
+    background: white;
+    border-radius: 1.5rem;
+    border: 3px solid var(--gray-200);
+    box-shadow: 0 5px 0 rgba(0,0,0,0.07);
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .quest-card:active { transform: scale(0.98); }
+  .quest-card-icon {
+    width: 3.5rem; height: 3.5rem;
+    border-radius: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+  }
+  .quest-card-icon.green { background: #dcfce7; }
+  .quest-card-icon.blue { background: #dbeafe; }
+  .quest-card-icon.yellow { background: #fef9c3; }
+  .quest-card-icon.orange { background: #ffedd5; }
+
+  .quest-info { flex: 1; }
+  .quest-name {
+    font-family: var(--fredoka);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+  }
+  .quest-desc {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gray-400);
+    margin-top: 0.15rem;
+  }
+  .quest-reward {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-family: var(--fredoka);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--amber);
+  }
+  .play-btn {
+    background: var(--green);
+    color: white;
+    border: 2px solid var(--green-border);
+    border-radius: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    font-family: var(--fredoka);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--green-dark);
+    transition: all 0.1s;
+    flex-shrink: 0;
+  }
+  .play-btn:active { box-shadow: 0 0 0 var(--green-dark); transform: translateY(3px); }
+
+  /* ══════════════════════════════════════
+     WASTE SORT GAME
+  ══════════════════════════════════════ */
+  #screen-waste {
+    background: linear-gradient(to bottom, #7dd3fc, #bbf7d0);
+    padding-bottom: 1rem;
+  }
+
+  .game-top-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+  }
+  .back-btn {
+    background: var(--green);
+    color: white;
+    border: 3px solid var(--green-dark);
+    border-radius: 50%;
+    width: 2.5rem; height: 2.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--green-dark);
+    flex-shrink: 0;
+  }
+  .game-top-bar .level-info {
+    flex: 1;
+    text-align: center;
+  }
+  .stars-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.2rem;
+    font-size: 1.3rem;
+    margin-bottom: 0.1rem;
+  }
+  .level-bar {
+    height: 8px;
+    background: var(--gray-200);
+    border-radius: 1rem;
+    overflow: hidden;
+    width: 80%;
+    margin: 0 auto;
+  }
+  .level-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 1rem;
+  }
+  .level-label {
+    font-family: var(--fredoka);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gray-700);
+  }
+
+  .game-mascot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem;
+  }
+  .score-badge {
+    background: white;
+    border: 3px solid var(--yellow);
+    border-radius: 1rem;
+    padding: 0.4rem 0.75rem;
+    font-family: var(--fredoka);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+  }
+  .score-badge small { font-size: 0.7rem; color: var(--gray-400); display: block; }
+  .lives-badge {
+    background: white;
+    border: 3px solid var(--red);
+    border-radius: 1rem;
+    padding: 0.4rem 0.75rem;
+    font-family: var(--fredoka);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--red);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+  }
+
+  /* Items grid */
+  .items-area {
+    margin: 0.5rem 1rem;
+    background: rgba(186,230,253,0.7);
+    border: 3px dashed rgba(147,197,253,0.8);
+    border-radius: 1.5rem;
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    min-height: 10rem;
+  }
+  .waste-item {
+    background: rgba(255,255,255,0.7);
+    border: 2px solid rgba(255,255,255,0.9);
+    border-radius: 1rem;
+    padding: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    aspect-ratio: 1;
+  }
+  .waste-item:hover { transform: scale(1.08); }
+  .waste-item.selected {
+    border-color: var(--blue);
+    border-width: 3px;
+    box-shadow: 0 0 0 3px rgba(33,150,243,0.3);
+    transform: scale(1.1);
+    background: rgba(219,234,254,0.9);
+  }
+  .waste-item.sorted { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+
+  .sort-hint {
+    background: #92400e;
+    color: #fef3c7;
+    font-family: var(--fredoka);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 0.5rem 1rem;
+    border-radius: 1rem;
+    margin: 0.25rem 1rem;
+    border: 2px solid #78350f;
+    box-shadow: 0 2px 0 #451a03;
+  }
+
+  /* Bins row */
+  .bins-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    padding: 0.25rem 0.75rem;
+  }
+  .bin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .bin:active { transform: scale(0.92); }
+  .bin-body {
+    width: 100%;
+    aspect-ratio: 0.85;
+    border-radius: 0.5rem 0.5rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 0.4rem;
+    border: 3px solid rgba(0,0,0,0.15);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .bin-body::before {
+    content: '';
+    position: absolute;
+    top: 0.3rem; left: 50%;
+    transform: translateX(-50%);
+    width: 60%; height: 0.5rem;
+    background: rgba(255,255,255,0.25);
+    border-radius: 0.25rem;
+  }
+  .bin-face { font-size: 1.4rem; position: absolute; top: 50%; transform: translateY(-50%); }
+  .bin-label-badge {
+    background: rgba(255,255,255,0.9);
+    color: var(--gray-800);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 0.4rem;
+    padding: 0.15rem 0.3rem;
+    font-size: 0.5rem;
+    font-weight: 900;
+    text-align: center;
+    width: 90%;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .bin.compost .bin-body { background: var(--green); border-color: var(--green-dark); box-shadow: 0 4px 0 var(--green-dark); }
+  .bin.recycle .bin-body { background: var(--blue); border-color: var(--blue-dark); box-shadow: 0 4px 0 var(--blue-dark); }
+  .bin.ewaste .bin-body { background: var(--yellow); border-color: #b37f00; box-shadow: 0 4px 0 #b37f00; }
+  .bin.general .bin-body { background: #9CA3AF; border-color: #6B7280; box-shadow: 0 4px 0 #6B7280; }
+  .bin.highlight .bin-body { outline: 4px solid white; transform: scale(1.05); }
+
+  /* Bottom action bar */
+  .game-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+  }
+  .action-btn {
+    flex: 1;
+    padding: 0.6rem 0.5rem;
+    border-radius: 1.25rem;
+    border: 3px solid rgba(0,0,0,0.15);
+    font-family: var(--fredoka);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    transition: all 0.1s;
+    position: relative;
+  }
+  .action-btn:active { box-shadow: 0 0 0 rgba(0,0,0,0.15); transform: translateY(4px); }
+  .action-btn.hint { background: #fef9c3; border-color: var(--yellow); box-shadow: 0 4px 0 var(--amber-dark); color: #92400e; }
+  .action-btn.shuffle { background: var(--green); border-color: var(--green-border); box-shadow: 0 4px 0 var(--green-dark); color: white; }
+  .action-btn.sound { background: #dbeafe; border-color: var(--blue); box-shadow: 0 4px 0 var(--blue-dark); color: var(--blue-dark); }
+  .badge-count {
+    position: absolute;
+    top: -0.5rem; right: -0.3rem;
+    background: var(--orange);
+    color: white;
+    border-radius: 50%;
+    width: 1.3rem; height: 1.3rem;
+    font-size: 0.65rem;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid white;
+  }
+
+  /* ══════════════════════════════════════
+     WATER GUARDIAN GAME
+  ══════════════════════════════════════ */
+  #screen-water {
+    background: linear-gradient(to bottom, #7dd3fc, #bbf7d0);
+    padding-bottom: 1rem;
+  }
+  .water-title-bar {
+    text-align: center;
+    padding: 0.5rem 1rem;
+  }
+  .wooden-title {
+    display: inline-block;
+    background: #92400e;
+    color: #fef3c7;
+    font-family: var(--fredoka);
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding: 0.5rem 1.5rem;
+    border-radius: 1rem;
+    border: 3px solid #78350f;
+    box-shadow: 0 3px 0 #451a03;
+    margin-bottom: 0.2rem;
+  }
+  .wooden-sub {
+    font-family: var(--fredoka);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--blue-dark);
+  }
+
+  .water-stats-row {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .water-stat {
+    flex: 1;
+    background: var(--blue-dark);
+    color: white;
+    border-radius: 1rem;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--fredoka);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .water-stat .val {
+    font-size: 1.4rem;
+    display: block;
+  }
+  .water-stat.score-stat { background: #1565C0; }
+
+  .water-mascot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .water-speech {
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 1rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--blue-dark);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    text-align: center;
+    max-width: 8rem;
+  }
+  .water-saved-chip {
+    background: white;
+    border: 3px solid var(--blue);
+    border-radius: 1rem;
+    padding: 0.4rem 0.75rem;
+    font-family: var(--fredoka);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    text-align: center;
+  }
+
+  .mission-box {
+    margin: 0 1rem 0.5rem;
+    background: white;
+    border: 3px solid var(--blue);
+    border-radius: 1rem;
+    padding: 0.5rem 1rem;
+    text-align: center;
+    box-shadow: 0 3px 0 var(--blue-dark);
+  }
+  .mission-box .mission-title {
+    font-family: var(--fredoka);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .mission-box p {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gray-700);
+  }
+
+  /* Taps grid */
+  .taps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding: 0 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .tap-card {
+    background: rgba(219,234,254,0.8);
+    border: 3px solid rgba(147,197,253,0.8);
+    border-radius: 1rem;
+    padding: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    cursor: pointer;
+    transition: transform 0.15s;
+    position: relative;
+    box-shadow: 0 3px 0 rgba(147,197,253,0.5);
+  }
+  .tap-card.leaking {
+    animation: wiggle 0.5s ease-in-out infinite;
+    background: rgba(254,202,202,0.8);
+    border-color: rgba(252,165,165,0.9);
+    box-shadow: 0 3px 0 rgba(248,113,113,0.5);
+  }
+  .tap-card.fixed {
+    background: rgba(220,252,231,0.8);
+    border-color: rgba(134,239,172,0.9);
+    box-shadow: 0 3px 0 rgba(74,222,128,0.5);
+    cursor: default;
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+  .tap-card:active:not(.fixed) { transform: scale(0.9); }
+  .tap-icon { font-size: 2rem; }
+  .tap-status {
+    position: absolute;
+    top: -0.4rem; right: -0.4rem;
+    width: 1.4rem; height: 1.4rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    border: 2px solid white;
+  }
+  .tap-status.warn { background: var(--red); }
+  .tap-status.ok { background: var(--green); }
+
+  .water-progress-row {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    margin-bottom: 0.25rem;
+  }
+  .progress-box {
+    flex: 1;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 1rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .progress-box .pb-title {
+    font-size: 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gray-400);
+    margin-bottom: 0.3rem;
+  }
+  .mini-progress { height: 8px; background: var(--gray-200); border-radius: 1rem; overflow: hidden; }
+  .mini-fill { height: 100%; background: var(--blue); border-radius: 1rem; }
+  .progress-box .pb-level {
+    font-family: var(--fredoka);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gray-700);
+    margin-top: 0.2rem;
+    display: flex; justify-content: space-between;
+  }
+  .achieve-box {
+    flex: 1;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 1rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .achieve-box .pb-title {
+    font-size: 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gray-400);
+    margin-bottom: 0.3rem;
+  }
+  .stars-achieve { display: flex; gap: 0.2rem; font-size: 1.1rem; }
+
+  /* ══════════════════════════════════════
+     ENERGY HERO GAME
+  ══════════════════════════════════════ */
+  #screen-energy {
+    background: linear-gradient(to bottom, #7dd3fc, #bbf7d0 60%, #86efac 100%);
+    /* Padding bottom handled by sticky nav */
+  }
+  .energy-world {
+    width: 100%;
+    height: 10rem;
+    background: linear-gradient(to bottom, #bae6fd, #86efac);
+    position: relative;
+    overflow: hidden;
+    margin: 0.5rem 0;
+    border-top: 3px solid rgba(74,222,128,0.5);
+    border-bottom: 3px solid rgba(74,222,128,0.5);
+  }
+  .world-item {
+    position: absolute;
+    font-size: 2.5rem;
+  }
+  .bonus-card {
+    margin: 0 1rem 0.5rem;
+    background: white;
+    border: 3px solid var(--yellow);
+    border-radius: 1.25rem;
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 0 var(--amber-dark);
+  }
+  .bonus-text {
+    font-family: var(--fredoka);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gray-700);
+  }
+  .bonus-val {
+    font-size: 1.2rem;
+    color: var(--amber);
+    font-weight: 900;
+  }
+  .btn-claim {
+    background: var(--green);
+    color: white;
+    border: 2px solid var(--green-border);
+    border-radius: 0.75rem;
+    padding: 0.35rem 1rem;
+    font-family: var(--fredoka);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--green-dark);
+  }
+  .btn-claim:active { box-shadow: 0 0 0; transform: translateY(3px); }
+
+  .town-power-bar {
+    margin: 0 1rem 0.5rem;
+    background: white;
+    border: 3px solid var(--yellow);
+    border-radius: 1rem;
+    padding: 0.5rem 1rem;
+    box-shadow: 0 3px 0 var(--amber-dark);
+  }
+  .tp-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--fredoka);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gray-700);
+    margin-bottom: 0.3rem;
+  }
+  .tp-bar {
+    height: 10px;
+    background: var(--gray-200);
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+  .tp-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--yellow), var(--orange));
+    border-radius: 1rem;
+  }
+
+  /* Shop tabs */
+  .shop-tabs {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0 1rem;
+    margin-bottom: 0.75rem;
+    overflow-x: auto;
+  }
+  .shop-tab {
+    flex-shrink: 0;
+    padding: 0.4rem 0.8rem;
+    border-radius: 1rem;
+    border: 2px solid var(--gray-200);
+    font-family: var(--fredoka);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gray-400);
+    cursor: pointer;
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all 0.15s;
+  }
+  .shop-tab.active {
+    background: var(--green);
+    color: white;
+    border-color: var(--green-border);
+    box-shadow: 0 3px 0 var(--green-dark);
+  }
+
+  /* Buildings grid */
+  .buildings-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    padding: 0 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .building-card {
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 1rem;
+    padding: 0.5rem 0.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.07);
+  }
+  .building-card:hover { transform: translateY(-2px); }
+  .building-card:active { transform: scale(0.95); }
+  .building-icon { font-size: 2rem; }
+  .building-name {
+    font-family: var(--fredoka);
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    text-align: center;
+    line-height: 1.2;
+  }
+  .building-cost {
+    background: #fef9c3;
+    border: 1px solid var(--yellow);
+    border-radius: 0.5rem;
+    padding: 0.15rem 0.4rem;
+    font-family: var(--fredoka);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  /* Mission + achievements */
+  .mission-achieve-row {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .mission-mini {
+    flex: 1;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 1rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .mission-mini .mm-title {
+    font-size: 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gray-400);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-bottom: 0.25rem;
+  }
+  .mission-mini .mm-task {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--gray-800);
+    margin-bottom: 0.3rem;
+  }
+  .mission-mini .mini-progress { height: 6px; }
+  .mission-mini .mini-fill { background: var(--green); }
+  .mission-mini .mm-prog {
+    font-family: var(--fredoka);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gray-400);
+    margin-top: 0.2rem;
+    text-align: center;
+  }
+
+  .achieve-mini {
+    flex: 1;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 1rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .achieve-mini .mm-title {
+    font-size: 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gray-400);
+    margin-bottom: 0.3rem;
+  }
+  .achieve-icons { display: flex; gap: 0.3rem; font-size: 1.2rem; }
+
+  /* Energy bottom nav */
+  .energy-bottom-nav {
+    position: sticky;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 3px solid var(--gray-200);
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 0.6rem 0.5rem 0.8rem;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    z-index: 1000;
+    margin-top: auto;
+  }
+  .energy-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--gray-400);
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.75rem;
+    min-width: 3.5rem;
+    text-align: center;
+  }
+  .energy-nav-item .nav-icon { font-size: 1.3rem; }
+  .energy-nav-item.active { color: var(--green); background: #f0fdf4; }
+  .energy-nav-item.build-btn {
+    background: var(--green);
+    color: white;
+    border: 3px solid var(--green-dark);
+    border-radius: 1.25rem;
+    padding: 0.5rem 1rem;
+    box-shadow: 0 3px 0 var(--green-dark);
+    font-size: 1rem;
+    gap: 0.25rem;
+  }
+  .energy-nav-badge {
+    position: absolute;
+    top: -0.3rem; right: -0.3rem;
+    background: var(--red);
+    color: white;
+    border-radius: 50%;
+    width: 1.1rem; height: 1.1rem;
+    font-size: 0.6rem;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid white;
+  }
+  .e-nav-wrap { position: relative; }
+
+  /* ══════════════════════════════════════
+     TREE PLANTER GAME
+  ══════════════════════════════════════ */
+  #screen-tree {
+    background: linear-gradient(to bottom, #bae6fd, #fef3c7);
+    padding-bottom: 1rem;
+  }
+  .tree-mission-box {
+    margin: 1rem;
+    background: white;
+    border: 3px solid var(--orange);
+    border-radius: 1rem;
+    padding: 0.75rem;
+    text-align: center;
+    box-shadow: 0 3px 0 #c2410c;
+  }
+  .tree-mission-box h3 {
+    font-family: var(--fredoka);
+    color: #c2410c;
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
+  .dirt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .dirt-mound {
+    aspect-ratio: 1;
+    background: #8B4513;
+    border: 4px solid #5c2c09;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    cursor: pointer;
+    box-shadow: inset 0 -8px 0 rgba(0,0,0,0.2), 0 5px 0 rgba(0,0,0,0.1);
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .dirt-mound:active { transform: scale(0.9); box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2), 0 2px 0 rgba(0,0,0,0.1); }
+  .dirt-mound.grown { pointer-events: none; }
+
+  /* ══════════════════════════════════════
+     GARDEN SCREEN
+  ══════════════════════════════════════ */
+  #screen-garden {
+    background: linear-gradient(to bottom, #dcfce7, #bbf7d0);
+    /* Padding bottom handled by sticky nav */
+  }
+  .garden-header {
+    text-align: center;
+    padding: 1rem;
+  }
+  .garden-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .garden-plot {
+    background: #a16207;
+    border: 3px solid #713f12;
+    aspect-ratio: 1;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.4);
+  }
+  .garden-buy-btn {
+    margin: 0 2rem;
+  }
+
+  /* ══════════════════════════════════════
+     FRIENDS / SHOP (placeholder)
+  ══════════════════════════════════════ */
+  #screen-friends, #screen-shop {
+    align-items: center;
+  }
+  .placeholder-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 2rem 1rem;
+  }
+  .placeholder-emoji { font-size: 5rem; animation: bounce 2s ease-in-out infinite; }
+  .coming-soon {
+    font-family: var(--fredoka);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    text-align: center;
+  }
+  .coming-sub {
+    font-size: 1rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.8);
+    text-align: center;
+  }
+
+  /* ══════════════════════════════════════
+     TOAST / FEEDBACK
+  ══════════════════════════════════════ */
+  .toast {
+    position: absolute;
+    top: 5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(-2rem);
+    background: var(--green-dark);
+    color: white;
+    font-family: var(--fredoka);
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.6rem 1.5rem;
+    border-radius: 2rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ══════════════════════════════════════
+     COIN COUNTER ANIMATION
+  ══════════════════════════════════════ */
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+  .pop { animation: pop 0.3s ease; }
+
+  /* RESPONSIVE */
+  @media (max-width: 430px) {
+    #app {
+      border-radius: 0;
+      border: none;
+      max-height: 100dvh;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══════════ LOGIN ══════════ -->
+  <div class="screen active" id="screen-login">
+    <div class="login-bg-top">
+      <span class="sun">☀️</span>
+      <div class="logo-wrap">
+        <span class="logo-eco">Eco</span>
+        <span class="logo-leaf">🌿</span>
+        <span class="logo-quest">Quest</span>
+      </div>
+      <div class="tagline-banner">🌿 Your Adventure. Our Planet. 🌿</div>
+      <div class="mascot-earth">🌍</div>
+    </div>
+
+    <div class="login-card">
+      <h2>Welcome, EcoExplorer!</h2>
+      <p>Let's care for our planet together!</p>
+      <span class="heart">💚</span>
+
+      <div class="input-wrap">
+        <span class="input-icon">👤</span>
+        <input type="text" id="username-input" placeholder="Username" data-testid="login-username-input" />
+      </div>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="password-input" placeholder="Password" data-testid="login-password-input" />
+        <button class="eye-btn" onclick="togglePassword()" data-testid="toggle-password-btn">👁️</button>
+      </div>
+
+      <button class="btn-green" onclick="doLogin()" data-testid="login-submit-btn">
+        🌱 Login
+      </button>
+      <button class="btn-guest" onclick="guestLogin()" data-testid="login-guest-button">
+        😊 Login as Guest
+      </button>
+
+      <div class="register-hint">
+        New here? <span onclick="guestLogin()">Start your eco-adventure!</span>
+      </div>
+    </div>
+
+    <div class="critters">
+      <span>🐢</span>
+      <span>🌸</span>
+      <span>🐰</span>
+    </div>
+  </div>
+
+  <!-- ══════════ HOME ══════════ -->
+  <div class="screen" id="screen-home">
+    <div class="top-bar">
+      <div class="user-avatar-small" style="display:flex;align-items:center;gap:0.4rem;">
+        <div class="avatar-circle" style="width:2.2rem;height:2.2rem;border-radius:50%;background:#fbbf24;border:2px solid #b45309;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🧒</div>
+        <span style="font-size:0.75rem;font-weight:800;color:#374151;" id="display-name">Eco Explorer</span>
+      </div>
+      <span style="font-size:1.5rem;">🐦</span>
+      <div class="gear-btn" data-testid="settings-btn">⚙️</div>
+    </div>
+
+    <div class="home-hero">
+      <div class="home-logo">
+        <span class="eco">Eco</span><span class="quest">Quest</span>🌿
+      </div>
+    </div>
+
+    <div class="earth-hero-section">
+      <div class="earth-wrap">
+        <span class="earth-mascot">🌍</span>
+        <div class="speech-bubble">
+          <span class="sb-greeting">Hi <span id="sb-name">Explorer</span>!</span>
+          Ready for today's<br>adventure?
+          <span class="sb-heart">💚</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quest-grid">
+      <div class="quest-tile green" onclick="switchTab('quests')" data-testid="start-quest-btn">
+        <div class="tile-icon">🌳</div>
+        <div class="tile-label">Start Quest</div>
+      </div>
+      <div class="quest-tile yellow" onclick="showToast('Daily Challenge coming soon! 🌟')" data-testid="daily-challenge-btn">
+        <div class="tile-icon">⭐</div>
+        <div class="tile-label">Daily Challenge</div>
+      </div>
+      <div class="quest-tile blue" onclick="showToast('Play games to unlock badges! 🏆')" data-testid="my-badges-btn">
+        <div class="tile-icon">🏆</div>
+        <div class="tile-label">My Badges</div>
+      </div>
+      <div class="quest-tile orange" onclick="showToast('Eco facts loading! 📚')" data-testid="learn-btn">
+        <div class="tile-icon">📖</div>
+        <div class="tile-label">Learn</div>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <div class="planet-health-row">
+        <div class="ph-label">🌍 Planet Health</div>
+        <div class="ph-pct" id="planet-health-pct">10%</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="planet-health-bar" style="width:10%;"></div>
+      </div>
+      <div class="ph-sub">Complete quests to heal the planet! 🌱</div>
+      <div class="coins-row">
+        <span class="coin-icon">🪙</span>
+        <span class="coin-label">Eco Coins</span>
+        <span class="coin-val sync-coins" id="coin-display">0</span>
+        <div style="margin-left:auto;" class="coin-plus" onclick="showToast('Earn coins by completing quests! 🌱')">+</div>
+      </div>
+    </div>
+
+    <div class="badges-section">
+      <div class="badges-header">
+        <div class="badges-title">🌱 My Badges</div>
+        <div class="view-all">View All ›</div>
+      </div>
+      <div class="badges-row" id="badges-container">
+        <!-- Badges injected dynamically via JS -->
+      </div>
+    </div>
+
+    <div class="home-tagline-wrapper">
+      <div class="home-tagline">Save the Planet, One Quest at a Time!</div>
+    </div>
+
+    <div class="bottom-nav" data-testid="bottom-nav">
+      <div class="nav-item active" onclick="switchTab('home')" data-testid="nav-home">
+        <span class="nav-icon">🏠</span>Home
+      </div>
+      <div class="nav-item" onclick="switchTab('quests')" data-testid="nav-quests">
+        <div class="nav-icon-wrap">
+          <span class="nav-icon">🗺️</span>
+        </div>Quests
+      </div>
+      <div class="nav-item" onclick="switchTab('garden')" data-testid="nav-garden">
+        <span class="nav-icon">🌱</span>Garden
+      </div>
+      <div class="nav-item" onclick="switchTab('friends')" data-testid="nav-friends">
+        <span class="nav-icon">👫</span>Friends
+      </div>
+      <div class="nav-item" onclick="switchTab('shop')" data-testid="nav-shop">
+        <span class="nav-icon">🏪</span>Shop
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ QUESTS ══════════ -->
+  <div class="screen" id="screen-quests">
+    <div class="top-bar">
+      <span style="font-size:1.4rem;font-family:var(--fredoka);font-weight:700;color:#2E7D32;">Eco<span style="color:#1565C0;">Quest</span></span>
+      <div class="stats-row">
+        <div class="stat-chip">🪙 <span class="sync-coins" id="quest-coins">0</span></div>
+      </div>
+      <div class="gear-btn">⚙️</div>
+    </div>
+    <div class="quests-hero">
+      <div class="screen-title">🗺️ Quests</div>
+      <p style="font-size:0.85rem;font-weight:700;color:rgba(255,255,255,0.85);">Choose your eco-adventure!</p>
+    </div>
+
+    <div class="quest-list">
+      <div class="quest-card" data-testid="quest-waste-sort">
+        <div class="quest-card-icon green">♻️</div>
+        <div class="quest-info">
+          <div class="quest-name">Waste Sorter</div>
+          <div class="quest-desc">Sort waste into the right bins!</div>
+          <div class="quest-reward">🪙 +50 coins</div>
+        </div>
+        <button class="play-btn" onclick="openGame('waste')">Play ▶</button>
+      </div>
+      <div class="quest-card" data-testid="quest-water-guardian">
+        <div class="quest-card-icon blue">💧</div>
+        <div class="quest-info">
+          <div class="quest-name">Water Guardian</div>
+          <div class="quest-desc">Fix leaking taps and save water!</div>
+          <div class="quest-reward">🪙 +60 coins</div>
+        </div>
+        <button class="play-btn" onclick="openGame('water')">Play ▶</button>
+      </div>
+      <div class="quest-card" data-testid="quest-energy-hero">
+        <div class="quest-card-icon yellow">⚡</div>
+        <div class="quest-info">
+          <div class="quest-name">Energy Hero</div>
+          <div class="quest-desc">Build a clean energy town!</div>
+          <div class="quest-reward">🪙 +80 coins</div>
+        </div>
+        <button class="play-btn" onclick="openGame('energy')">Play ▶</button>
+      </div>
+      <div class="quest-card" data-testid="quest-tree-planter">
+        <div class="quest-card-icon orange">🌳</div>
+        <div class="quest-info">
+          <div class="quest-name">Tree Planter</div>
+          <div class="quest-desc">Plant trees to restore forests!</div>
+          <div class="quest-reward">🪙 +70 coins</div>
+        </div>
+        <button class="play-btn" onclick="openGame('tree')">Play ▶</button>
+      </div>
+    </div>
+
+    <div class="bottom-nav" data-testid="bottom-nav-quests">
+      <div class="nav-item" onclick="switchTab('home')" data-testid="nav-home-q">
+        <span class="nav-icon">🏠</span>Home
+      </div>
+      <div class="nav-item active" onclick="switchTab('quests')" data-testid="nav-quests-q">
+        <span class="nav-icon">🗺️</span>Quests
+      </div>
+      <div class="nav-item" onclick="switchTab('garden')" data-testid="nav-garden-q">
+        <span class="nav-icon">🌱</span>Garden
+      </div>
+      <div class="nav-item" onclick="switchTab('friends')" data-testid="nav-friends-q">
+        <span class="nav-icon">👫</span>Friends
+      </div>
+      <div class="nav-item" onclick="switchTab('shop')" data-testid="nav-shop-q">
+        <span class="nav-icon">🏪</span>Shop
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ WASTE SORT GAME ══════════ -->
+  <div class="screen" id="screen-waste">
+    <div class="game-top-bar">
+      <div class="back-btn" onclick="goBack()" data-testid="waste-back-btn">←</div>
+      <div class="level-info">
+        <div class="stars-row" id="waste-stars">⭐⭐☆</div>
+        <div class="level-bar"><div class="level-fill" style="width:60%;"></div></div>
+        <div class="level-label">Level 1</div>
+      </div>
+      <div class="stat-chip" style="background:white;border:2px solid #E5E7EB;">🪙 <span class="sync-coins" id="waste-coins">0</span></div>
+    </div>
+
+    <div class="game-mascot-row">
+      <div class="score-badge" data-testid="waste-score">
+        <small>🏆 Score</small>
+        <span id="waste-score-val">0</span>
+      </div>
+      <span style="font-size:3.5rem;animation:bounce 2s ease-in-out infinite;">🌍</span>
+      <div style="background:white;border:3px solid #fca5a5;border-radius:1rem;padding:0.4rem 0.75rem;font-family:var(--fredoka);font-size:0.85rem;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,0.1);">
+        <span style="color:#ef4444;" id="waste-lives">❤️ 3</span>
+      </div>
+    </div>
+
+    <div style="background:white;border:2px solid #E5E7EB;border-radius:0.75rem;margin:0 1rem 0.25rem;padding:0.4rem 0.75rem;font-family:var(--fredoka);font-size:0.85rem;font-weight:700;color:#2E7D32;text-align:center;">
+      💬 Let's sort waste together!
+    </div>
+
+    <div class="items-area" id="items-area" data-testid="items-area">
+      <!-- Items injected by JS -->
+    </div>
+
+    <div class="sort-hint" data-testid="sort-hint">
+      <span id="sort-hint-text">Click an item, then click the right bin!</span>
+    </div>
+
+    <div class="bins-row" data-testid="bins-row">
+      <div class="bin compost" onclick="dropItem('compost')" data-testid="bin-compost">
+        <div class="bin-body">
+          <span class="bin-face">😊</span>
+          <div class="bin-label-badge">Compost<br>🌿</div>
+        </div>
+      </div>
+      <div class="bin recycle" onclick="dropItem('recycle')" data-testid="bin-recycle">
+        <div class="bin-body">
+          <span class="bin-face">😊</span>
+          <div class="bin-label-badge">Recycle<br>♻️</div>
+        </div>
+      </div>
+      <div class="bin ewaste" onclick="dropItem('ewaste')" data-testid="bin-ewaste">
+        <div class="bin-body">
+          <span class="bin-face">😊</span>
+          <div class="bin-label-badge">E-Waste<br>⚡</div>
+        </div>
+      </div>
+      <div class="bin general" onclick="dropItem('general')" data-testid="bin-general">
+        <div class="bin-body">
+          <span class="bin-face">😐</span>
+          <div class="bin-label-badge">General<br>🗑️</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-actions">
+      <button class="action-btn hint" onclick="useHint()" data-testid="hint-btn">
+        💡 Hint
+        <span class="badge-count" id="hint-count">2</span>
+      </button>
+      <button class="action-btn shuffle" onclick="shuffleItems()" data-testid="shuffle-btn">
+        🔄 Shuffle
+        <span class="badge-count" id="shuffle-count" style="background:#e65100;">1</span>
+      </button>
+      <button class="action-btn sound" onclick="showToast('Sound toggled 🔊')" data-testid="sound-btn">
+        🔊 Sound
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ WATER GUARDIAN ══════════ -->
+  <div class="screen" id="screen-water">
+    <div class="game-top-bar">
+      <div class="back-btn" onclick="goBack()" data-testid="water-back-btn">←</div>
+      <div style="flex:1;text-align:center;">
+        <span style="font-family:var(--fredoka);font-size:1.2rem;font-weight:700;color:#2E7D32;">Eco<span style="color:#1565C0;">Quest</span></span>
+      </div>
+      <div class="stat-chip">🪙 <span class="sync-coins" id="water-coins">0</span></div>
+      <div class="stat-chip" style="background:#dbeafe;border-color:#bfdbfe;">💧 <span id="water-drops">0</span></div>
+      <div class="gear-btn">⚙️</div>
+    </div>
+
+    <div class="water-title-bar">
+      <div class="wooden-title">💧 WATER GUARDIAN</div>
+      <div class="wooden-sub">Save Water, Save Earth!</div>
+    </div>
+
+    <div class="water-stats-row">
+      <div class="water-stat">
+        <span style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.05em;opacity:0.8;">⏱ Time Left</span>
+        <span class="val" id="water-timer">00:45</span>
+      </div>
+      <div class="water-stat score-stat">
+        <span style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.05em;opacity:0.8;">🏆 Score</span>
+        <span class="val" id="water-score">0</span>
+      </div>
+    </div>
+
+    <div class="water-mascot-row">
+      <span style="font-size:3rem;animation:bounce 2s ease-in-out infinite;">🌍</span>
+      <div class="water-speech">Great job!<br>Every drop counts! 💙</div>
+      <div class="water-saved-chip">💧 Water Saved<br><strong id="water-saved">0 L</strong></div>
+    </div>
+
+    <div class="mission-box">
+      <div class="mission-title">🎯 MISSION</div>
+      <p>Fix the leaks and save as much water as you can!</p>
+    </div>
+
+    <div class="taps-grid" id="taps-grid" data-testid="taps-grid">
+      <!-- Taps injected by JS -->
+    </div>
+
+    <p style="text-align:center;font-family:var(--fredoka);font-size:0.85rem;font-weight:700;color:#1565C0;margin-bottom:0.4rem;">
+      🔧 Tap the leaking taps to fix them!
+    </p>
+
+    <div class="water-progress-row">
+      <div class="progress-box">
+        <div class="pb-title">💧 WATER HERO PROGRESS</div>
+        <div class="mini-progress"><div class="mini-fill" style="width:60%;"></div></div>
+        <div class="pb-level"><span>Level 1</span><span>60%</span></div>
+      </div>
+      <div class="achieve-box">
+        <div class="pb-title">ACHIEVEMENTS</div>
+        <div class="stars-achieve">⭐⭐☆</div>
+      </div>
+    </div>
+
+    <div class="game-actions">
+      <button class="action-btn hint" onclick="useWaterHint()" data-testid="water-hint-btn">
+        💡 Hint <span class="badge-count">2</span>
+      </button>
+      <button class="action-btn shuffle" onclick="fixAllTaps()" data-testid="fix-all-btn">
+        🔧 Fix All <span class="badge-count" style="background:#e65100;">1</span>
+      </button>
+      <button class="action-btn sound" onclick="showToast('Sound toggled 🔊')">
+        🔊 Sound
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ ENERGY HERO ══════════ -->
+  <div class="screen" id="screen-energy">
+    <div class="game-top-bar">
+      <div class="back-btn" onclick="goBack()" data-testid="energy-back-btn">←</div>
+      <div style="flex:1;text-align:center;">
+        <span style="font-family:var(--fredoka);font-size:1.2rem;font-weight:700;color:#2E7D32;">Eco<span style="color:#1565C0;">Quest</span></span>
+      </div>
+      <div class="stat-chip">🪙 <span class="sync-coins" id="energy-coins">0</span></div>
+      <div class="stat-chip" style="background:#fef9c3;border-color:#fde68a;">⚡ <span id="energy-pts">0</span></div>
+      <div class="gear-btn">⚙️</div>
+    </div>
+
+    <div class="water-title-bar">
+      <div class="wooden-title">⚡ ENERGY HERO</div>
+      <div class="wooden-sub">Build. Save. Power the Future!</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 1rem;margin-bottom:0.5rem;">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <span style="font-size:3rem;animation:bounce 2.5s ease-in-out infinite;">🌍</span>
+        <div style="background:white;border:2px solid #E5E7EB;border-radius:1rem;padding:0.5rem 0.75rem;font-size:0.8rem;font-weight:800;color:#1F2937;box-shadow:0 2px 6px rgba(0,0,0,0.08);max-width:8rem;">
+          Let's build a clean and green town! 💚
+        </div>
+      </div>
+      <div style="background:#1565C0;color:white;border-radius:1rem;padding:0.5rem 0.75rem;text-align:center;">
+        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.05em;opacity:0.8;">⭐ LEVEL</div>
+        <div style="font-family:var(--fredoka);font-size:1.2rem;font-weight:700;">1</div>
+        <div style="height:4px;background:rgba(255,255,255,0.3);border-radius:1rem;overflow:hidden;margin-top:0.2rem;">
+          <div style="height:100%;width:65%;background:white;border-radius:1rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="energy-world" data-testid="energy-world">
+      <span class="world-item" style="left:10%;top:20%;">🌬️</span>
+      <span class="world-item" style="left:30%;top:10%;">🏠</span>
+      <span class="world-item" style="left:55%;top:20%;">🏠</span>
+      <span class="world-item" style="left:75%;top:30%;">♻️</span>
+      <span class="world-item" style="left:20%;top:55%;">☀️</span>
+      <span class="world-item" style="left:50%;top:50%;">🌳</span>
+      <span class="world-item" style="left:80%;top:55%;">🐢</span>
+    </div>
+
+    <div class="bonus-card" data-testid="bonus-card">
+      <div>
+        <div class="bonus-text">TODAY'S BONUS</div>
+        <div class="bonus-val">🪙 +50</div>
+      </div>
+      <button class="btn-claim" id="btn-claim-bonus" onclick="claimBonus()" data-testid="claim-bonus-btn">Claim</button>
+    </div>
+
+    <div class="town-power-bar">
+      <div class="tp-label">
+        <span>⚡ TOWN POWER</span>
+        <span id="town-power-val">0 / 1000</span>
+      </div>
+      <div class="tp-bar"><div class="tp-fill" id="town-power-fill" style="width:0%;"></div></div>
+    </div>
+
+    <div class="shop-tabs" data-testid="shop-tabs">
+      <div class="shop-tab active" onclick="selectTab(this)" data-testid="tab-energy">⚡ ENERGY</div>
+      <div class="shop-tab" onclick="selectTab(this)" data-testid="tab-buildings">🏠 BUILDINGS</div>
+      <div class="shop-tab" onclick="selectTab(this)" data-testid="tab-decorations">🌸 DECORATIONS</div>
+      <div class="shop-tab" onclick="selectTab(this)" data-testid="tab-nature">🌿 NATURE</div>
+    </div>
+
+    <div class="buildings-grid" data-testid="buildings-grid">
+      <div class="building-card" onclick="buyBuilding('Solar Panel', 100)" data-testid="buy-solar">
+        <div class="building-icon">☀️</div>
+        <div class="building-name">Solar Panel</div>
+        <div class="building-cost">🪙 100</div>
+      </div>
+      <div class="building-card" onclick="buyBuilding('Wind Turbine', 150)" data-testid="buy-wind">
+        <div class="building-icon">🌬️</div>
+        <div class="building-name">Wind Turbine</div>
+        <div class="building-cost">🪙 150</div>
+      </div>
+      <div class="building-card" onclick="buyBuilding('Eco House', 120)" data-testid="buy-house">
+        <div class="building-icon">🏠</div>
+        <div class="building-name">Eco House</div>
+        <div class="building-cost">🪙 120</div>
+      </div>
+      <div class="building-card" onclick="buyBuilding('Green Factory', 200)" data-testid="buy-factory">
+        <div class="building-icon">🏭</div>
+        <div class="building-name">Green Factory</div>
+        <div class="building-cost">🪙 200</div>
+      </div>
+    </div>
+
+    <div class="mission-achieve-row">
+      <div class="mission-mini">
+        <div class="mm-title">📋 MISSION</div>
+        <div class="mm-task">Build 3 solar panels</div>
+        <div class="mini-progress"><div class="mini-fill" id="mission-fill" style="width:0%;"></div></div>
+        <div class="mm-prog" id="mission-prog">0 / 3</div>
+      </div>
+      <div class="achieve-mini">
+        <div class="mm-title">ACHIEVEMENTS</div>
+        <div class="achieve-icons">⭐🛡️❓</div>
+      </div>
+    </div>
+
+    <div class="energy-bottom-nav" data-testid="energy-bottom-nav">
+      <div class="energy-nav-item" onclick="switchTab('home')" data-testid="enav-home">
+        <span class="nav-icon">🏠</span>Home
+      </div>
+      <div class="e-nav-wrap">
+        <div class="energy-nav-item" onclick="switchTab('quests')" data-testid="enav-quests">
+          <span class="nav-icon">🗺️</span>Quests
+          <span class="energy-nav-badge">1</span>
+        </div>
+      </div>
+      <div class="energy-nav-item build-btn" data-testid="enav-build">
+        🔨 Build
+      </div>
+      <div class="e-nav-wrap">
+        <div class="energy-nav-item" onclick="showToast('2 new rewards! 🎁')" data-testid="enav-rewards">
+          <span class="nav-icon">🎁</span>Rewards
+          <span class="energy-nav-badge">2</span>
+        </div>
+      </div>
+      <div class="energy-nav-item" onclick="switchTab('shop')" data-testid="enav-shop">
+        <span class="nav-icon">🏪</span>Shop
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TREE PLANTER GAME ══════════ -->
+  <div class="screen" id="screen-tree">
+    <div class="game-top-bar">
+      <div class="back-btn" onclick="goBack()">←</div>
+      <div style="flex:1;text-align:center;">
+        <span style="font-family:var(--fredoka);font-size:1.2rem;font-weight:700;color:#2E7D32;">Tree<span style="color:#1565C0;">Planter</span></span>
+      </div>
+      <div class="stat-chip">🪙 <span class="sync-coins" id="tree-coins">0</span></div>
+      <div class="gear-btn">⚙️</div>
+    </div>
+
+    <div class="water-title-bar">
+      <div class="wooden-title" style="background:#2E7D32;border-color:#1B5E20;box-shadow: 0 3px 0 #0d3610;">🌳 TREE PLANTER</div>
+      <div class="wooden-sub">Plant trees to restore forests!</div>
+    </div>
+
+    <div class="tree-mission-box">
+      <h3>🎯 MISSION</h3>
+      <p style="font-size: 0.85rem; font-weight: 700; color: #374151;">Tap dirt to plant a seed, tap to water, and watch it grow!</p>
+    </div>
+
+    <div class="dirt-grid" id="dirt-grid">
+      <!-- Injected by JS -->
+    </div>
+    
+    <div style="text-align:center; margin-top: 1rem;">
+      <span style="font-size:4rem; animation:bounce 2s ease-in-out infinite; display: inline-block;">🐢</span>
+      <p style="font-family:var(--fredoka);font-size:0.9rem;font-weight:700;color:#374151;">Help create a home for wildlife!</p>
+    </div>
+  </div>
+
+  <!-- ══════════ GARDEN ══════════ -->
+  <div class="screen" id="screen-garden">
+    <div class="top-bar">
+      <span style="font-size:1.4rem;font-family:var(--fredoka);font-weight:700;color:#2E7D32;">Eco<span style="color:#1565C0;">Quest</span></span>
+      <div class="stat-chip">🪙 <span class="sync-coins" id="garden-coins">0</span></div>
+      <div class="gear-btn">⚙️</div>
+    </div>
+    
+    <div class="garden-header">
+      <div class="screen-title" style="color: #2E7D32; text-shadow: 0 2px 0 white;">🌱 My Garden</div>
+      <p style="font-weight: 700; color: #374151; font-size: 0.9rem;">Spend coins to plant beautiful flowers!</p>
+    </div>
+
+    <div class="garden-grid" id="garden-grid">
+      <!-- 9 Plots injected via JS -->
+    </div>
+
+    <div class="garden-buy-btn">
+      <button class="btn-green" onclick="plantInGarden()">
+        🌻 Plant Random Seed (20 🪙)
+      </button>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</div>
+      <div class="nav-item" onclick="switchTab('quests')"><span class="nav-icon">🗺️</span>Quests</div>
+      <div class="nav-item active" onclick="switchTab('garden')"><span class="nav-icon">🌱</span>Garden</div>
+      <div class="nav-item" onclick="switchTab('friends')"><span class="nav-icon">👫</span>Friends</div>
+      <div class="nav-item" onclick="switchTab('shop')"><span class="nav-icon">🏪</span>Shop</div>
+    </div>
+  </div>
+
+  <!-- ══════════ FRIENDS ══════════ -->
+  <div class="screen" id="screen-friends">
+    <div class="top-bar">
+      <span style="font-size:1.4rem;font-family:var(--fredoka);font-weight:700;color:#2E7D32;">Eco<span style="color:#1565C0;">Quest</span></span>
+      <div class="gear-btn">⚙️</div>
+    </div>
+    <div class="placeholder-content">
+      <span class="placeholder-emoji">👫</span>
+      <div class="coming-soon">Friends</div>
+      <div class="coming-sub">Challenge your friends to eco-quests!<br>Coming soon! 🌍</div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</div>
+      <div class="nav-item" onclick="switchTab('quests')"><span class="nav-icon">🗺️</span>Quests</div>
+      <div class="nav-item" onclick="switchTab('garden')"><span class="nav-icon">🌱</span>Garden</div>
+      <div class="nav-item active" onclick="switchTab('friends')"><span class="nav-icon">👫</span>Friends</div>
+      <div class="nav-item" onclick="switchTab('shop')"><span class="nav-icon">🏪</span>Shop</div>
+    </div>
+  </div>
+
+  <!-- ══════════ SHOP ══════════ -->
+  <div class="screen" id="screen-shop">
+    <div class="top-bar">
+      <span style="font-size:1.4rem;font-family:var(--fredoka);font-weight:700;color:#2E7D32;">Eco<span style="color:#1565C0;">Quest</span></span>
+      <div class="stat-chip">🪙 <span class="sync-coins" id="shop-coins">0</span></div>
+      <div class="gear-btn">⚙️</div>
+    </div>
+    <div class="placeholder-content">
+      <span class="placeholder-emoji">🏪</span>
+      <div class="coming-soon">Eco Shop</div>
+      <div class="coming-sub">Spend your Eco Coins on cool items!<br>Coming soon! 🛍️</div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</div>
+      <div class="nav-item" onclick="switchTab('quests')"><span class="nav-icon">🗺️</span>Quests</div>
+      <div class="nav-item" onclick="switchTab('garden')"><span class="nav-icon">🌱</span>Garden</div>
+      <div class="nav-item" onclick="switchTab('friends')"><span class="nav-icon">👫</span>Friends</div>
+      <div class="nav-item active" onclick="switchTab('shop')"><span class="nav-icon">🏪</span>Shop</div>
+    </div>
+  </div>
+
+  <!-- ══════════ TOAST ══════════ -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ─── GAME STATE ───────────────────────────────────────────────────
+const state = {
+  user: 'Eco Explorer',
+  coins: 0,
+  planetHealth: 10,
+  badges: [],
+  bonusClaimed: false,
+  
+  // Waste Game
+  wasteScore: 0,
+  wasteLives: 3,
+  wasteHints: 2,
+  wasteShuffles: 1,
+  selectedItem: null,
+  
+  // Water Game
+  waterScore: 0,
+  waterSaved: 0,
+  waterSeconds: 45,
+  waterTimer: null,
+  
+  // Energy Game
+  townPower: 0,
+  solarsBuilt: 0,
+  missionCount: 3,
+  
+  // Tree Planter Game (0: empty, 1: seed, 2: watered, 3: tree)
+  treePlots: [0, 0, 0, 0, 0, 0],
+  
+  // Garden
+  gardenPlants: Array(9).fill(null),
+  
+  prevScreen: 'home',
+};
+
+// Start initialization
+document.addEventListener('DOMContentLoaded', () => {
+  updateStatsUI();
+  renderBadges();
+  renderGarden();
+});
+
+// ─── SHARED UTILS ─────────────────────────────────────────────────
+function updateStatsUI() {
+  document.querySelectorAll('.sync-coins').forEach(el => {
+    el.textContent = state.coins;
+  });
+  
+  const pctEl = document.getElementById('planet-health-pct');
+  const barEl = document.getElementById('planet-health-bar');
+  if (pctEl) pctEl.textContent = state.planetHealth + '%';
+  if (barEl) barEl.style.width = state.planetHealth + '%';
+}
+
+function addCoins(amount) {
+  state.coins += amount;
+  document.querySelectorAll('.sync-coins').forEach(el => {
+    el.textContent = state.coins;
+    el.classList.add('pop');
+    setTimeout(() => el.classList.remove('pop'), 300);
+  });
+}
+
+function addPlanetHealth(amount) {
+  state.planetHealth = Math.min(100, state.planetHealth + amount);
+  updateStatsUI();
+  if (state.planetHealth === 100) {
+    showToast("🌍 Incredible! Planet Health is at 100%!");
+  }
+}
+
+function checkBadge(name, icon) {
+  if (!state.badges.find(b => b.name === name)) {
+    state.badges.push({name, icon});
+    showToast(`🏆 New Badge Unlocked: ${name}!`);
+    renderBadges();
+  }
+}
+
+function renderBadges() {
+  const container = document.getElementById('badges-container');
+  container.innerHTML = '';
+  
+  if (state.badges.length === 0) {
+    container.innerHTML = '<div style="padding: 1rem; color: #9CA3AF; font-size: 0.85rem; font-weight: 700; width: 100%; text-align: center;">No badges yet. Play quests to earn them! 🌱</div>';
+    return;
+  }
+  
+  state.badges.forEach(b => {
+    container.innerHTML += `<div class="badge-chip"><span class="badge-icon">${b.icon}</span>${b.name}</div>`;
+  });
+  container.innerHTML += `<div class="badge-chip" style="opacity:0.4;"><span class="badge-icon">❓</span>Next Badge</div>`;
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const s = document.getElementById('screen-' + id);
+  if (s) { s.classList.add('active'); s.scrollTop = 0; }
+}
+
+function switchTab(tab) {
+  state.prevScreen = tab;
+  showScreen(tab);
+}
+
+function openGame(game) {
+  state.prevScreen = document.querySelector('.screen.active').id.replace('screen-', '');
+  showScreen(game);
+  if (game === 'waste') initWasteGame();
+  if (game === 'water') { renderTaps(); startWaterTimer(); }
+  if (game === 'tree') renderTrees();
+}
+
+function goBack() {
+  if (state.waterTimer) clearInterval(state.waterTimer);
+  showScreen(state.prevScreen || 'home');
+}
+
+
+// ─── LOGIN ────────────────────────────────────────────────────────
+function togglePassword() {
+  const inp = document.getElementById('password-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function doLogin() {
+  const u = document.getElementById('username-input').value.trim();
+  if (!u) { showToast('Please enter a username! 👤'); return; }
+  loginAs(u);
+}
+
+function guestLogin() { loginAs('Eco Explorer'); }
+
+function loginAs(name) {
+  state.user = name;
+  document.getElementById('display-name').textContent = name;
+  document.getElementById('sb-name').textContent = name.split(' ')[0];
+  showScreen('home');
+  setTimeout(() => showToast(`🌱 Welcome, ${name}!`), 300);
+}
+
+// ─── TREE PLANTER GAME ───────────────────────────────────────────
+const treeEmojis = ['', '🌱', '🌿', '🌳'];
+
+function renderTrees() {
+  const grid = document.getElementById('dirt-grid');
+  grid.innerHTML = '';
+  state.treePlots.forEach((status, i) => {
+    grid.innerHTML += `
+      <div class="dirt-mound ${status === 3 ? 'grown' : ''}" onclick="tapTree(${i})">
+        ${treeEmojis[status]}
+      </div>
+    `;
+  });
+}
+
+function tapTree(index) {
+  if (state.treePlots[index] >= 3) return; // Already a tree
+  
+  state.treePlots[index]++;
+  
+  if (state.treePlots[index] === 1) showToast("🌱 Seed planted!");
+  if (state.treePlots[index] === 2) showToast("💧 Seed watered!");
+  if (state.treePlots[index] === 3) {
+    showToast("🌳 A tree has grown! +15 🪙");
+    addCoins(15);
+    addPlanetHealth(5);
+    checkBadge('Tree Protector', '🛡️');
+  }
+  
+  renderTrees();
+  
+  // Check win condition
+  if (state.treePlots.every(p => p === 3)) {
+    setTimeout(() => {
+      showToast("🎉 Forest restored! Awesome job!");
+      addCoins(50);
+      // Reset for endless play
+      state.treePlots = [0, 0, 0, 0, 0, 0];
+      renderTrees();
+    }, 1500);
+  }
+}
+
+// ─── GARDEN FEATURE ──────────────────────────────────────────────
+const flowerTypes = ['🌻', '🌷', '🌹', '🌼', '🌸', '🌺'];
+
+function renderGarden() {
+  const grid = document.getElementById('garden-grid');
+  grid.innerHTML = '';
+  state.gardenPlants.forEach((plant, i) => {
+    grid.innerHTML += `
+      <div class="garden-plot">
+        ${plant ? plant : ''}
+      </div>
+    `;
+  });
+}
+
+function plantInGarden() {
+  const emptyIndex = state.gardenPlants.indexOf(null);
+  
+  if (emptyIndex === -1) {
+    showToast('Your garden is full! 🌻');
+    return;
+  }
+  
+  if (state.coins < 20) {
+    showToast('Not enough coins! Need 20 🪙');
+    return;
+  }
+  
+  // Deduct coins and plant
+  addCoins(-20);
+  const randomFlower = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+  state.gardenPlants[emptyIndex] = randomFlower;
+  renderGarden();
+  showToast(`Planted a ${randomFlower}!`);
+}
+
+// ─── WASTE ITEMS ─────────────────────────────────────────────────
+const wasteItems = [
+  { emoji: '🍌', label: 'Banana Peel', bin: 'compost' },
+  { emoji: '📰', label: 'Newspaper',   bin: 'recycle'  },
+  { emoji: '🍶', label: 'Plastic Bottle', bin: 'recycle' },
+  { emoji: '🔋', label: 'Battery',     bin: 'ewaste'   },
+  { emoji: '🍾', label: 'Glass Bottle',bin: 'recycle'  },
+  { emoji: '🍎', label: 'Apple Core',  bin: 'compost'  },
+];
+let currentItems = [];
+
+function shuffleArray(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function renderWasteItems() {
+  const area = document.getElementById('items-area');
+  area.innerHTML = '';
+  currentItems.forEach((item, i) => {
+    if (item.sorted) {
+      area.innerHTML += `<div class="waste-item sorted" data-index="${i}"></div>`;
+    } else {
+      area.innerHTML += `
+        <div class="waste-item ${state.selectedItem === i ? 'selected' : ''}"
+             data-index="${i}" onclick="selectItem(${i})" data-testid="item-${i}">
+          ${item.emoji}
+        </div>`;
+    }
+  });
+}
+
+function selectItem(i) {
+  if (currentItems[i].sorted) return;
+  state.selectedItem = (state.selectedItem === i) ? null : i;
+  document.getElementById('sort-hint-text').textContent =
+    state.selectedItem !== null
+      ? `Now click the correct bin for ${currentItems[i].label}!`
+      : 'Click an item, then click the right bin!';
+  renderWasteItems();
+}
+
+function dropItem(binType) {
+  if (state.selectedItem === null) {
+    showToast('Pick an item first! 👆');
+    return;
+  }
+  const item = currentItems[state.selectedItem];
+  if (item.bin === binType) {
+    item.sorted = true;
+    state.wasteScore += 50;
+    addCoins(10);
+    showToast(`✅ Correct! +50 pts 🎉`);
+    highlightBin(binType, true);
+  } else {
+    state.wasteLives = Math.max(0, state.wasteLives - 1);
+    document.getElementById('waste-lives').textContent = '❤️ ' + state.wasteLives;
+    showToast(`❌ Wrong bin! Try again.`);
+    highlightBin(binType, false);
+    if (state.wasteLives === 0) {
+      setTimeout(() => showToast('Game over! Restarting... 🔄'), 800);
+      setTimeout(() => initWasteGame(), 2000);
+      return;
+    }
+  }
+  document.getElementById('waste-score-val').textContent = state.wasteScore;
+  state.selectedItem = null;
+  renderWasteItems();
+
+  const remaining = currentItems.filter(x => !x.sorted);
+  if (remaining.length === 0) {
+    setTimeout(() => {
+      showToast('🎊 All sorted! Level complete!');
+      addCoins(50);
+      addPlanetHealth(15);
+      checkBadge('Recycle Hero', '♻️');
+      initWasteGame();
+    }, 500);
+  }
+}
+
+function highlightBin(type, correct) {
+  const bins = document.querySelectorAll('.bin');
+  bins.forEach(b => b.classList.remove('highlight'));
+  const bin = document.querySelector(`.bin.${type}`);
+  if (bin) {
+    bin.classList.add('highlight');
+    bin.style.filter = correct ? 'brightness(1.2)' : 'brightness(0.7)';
+    setTimeout(() => {
+      bin.classList.remove('highlight');
+      bin.style.filter = '';
+    }, 400);
+  }
+}
+
+function useHint() {
+  if (state.wasteHints <= 0) { showToast('No hints left! 😅'); return; }
+  state.wasteHints--;
+  document.getElementById('hint-count').textContent = state.wasteHints;
+  if (state.selectedItem !== null) {
+    showToast(`💡 Put this in the ${currentItems[state.selectedItem].bin} bin!`);
+  } else {
+    const unsorted = currentItems.findIndex(x => !x.sorted);
+    if (unsorted >= 0) showToast(`💡 Try the ${currentItems[unsorted].emoji} next!`);
+  }
+}
+
+function shuffleItems() {
+  if (state.wasteShuffles <= 0) { showToast('No shuffles left! 😅'); return; }
+  state.wasteShuffles--;
+  document.getElementById('shuffle-count').textContent = state.wasteShuffles;
+  currentItems = shuffleArray(wasteItems).map(x => ({ ...x, sorted: false }));
+  state.selectedItem = null;
+  renderWasteItems();
+  showToast('🔄 Items shuffled!');
+}
+
+function initWasteGame() {
+  currentItems = shuffleArray(wasteItems).map(x => ({ ...x, sorted: false }));
+  state.selectedItem = null;
+  state.wasteLives = 3;
+  state.wasteHints = 2;
+  state.wasteShuffles = 1;
+  document.getElementById('waste-lives').textContent = '❤️ 3';
+  document.getElementById('hint-count').textContent = '2';
+  document.getElementById('shuffle-count').textContent = '1';
+  renderWasteItems();
+}
+
+// ─── WATER GAME ──────────────────────────────────────────────────
+const tapStates = [true, false, true, true, true, true]; // true = leaking
+
+function renderTaps() {
+  const grid = document.getElementById('taps-grid');
+  grid.innerHTML = '';
+  tapStates.forEach((leaking, i) => {
+    grid.innerHTML += `
+      <div class="tap-card ${leaking ? 'leaking' : 'fixed'}" onclick="fixTap(${i})" data-testid="tap-${i}">
+        <span class="tap-icon">${leaking ? '🚰' : '✅'}</span>
+        <div class="tap-status ${leaking ? 'warn' : 'ok'}">${leaking ? '❗' : '✓'}</div>
+      </div>`;
+  });
+}
+
+function fixTap(i) {
+  if (!tapStates[i]) return;
+  tapStates[i] = false;
+  state.waterScore += 50;
+  state.waterSaved += 2;
+  document.getElementById('water-score').textContent = state.waterScore;
+  document.getElementById('water-saved').textContent = state.waterSaved + ' L';
+  addCoins(10);
+  showToast('🔧 Tap fixed! +2L saved 💧');
+  renderTaps();
+  if (tapStates.every(t => !t)) {
+    setTimeout(() => {
+      showToast('🎉 All taps fixed! Great job!');
+      addCoins(60);
+      addPlanetHealth(15);
+      checkBadge('Water Saver', '💧');
+    }, 400);
+  }
+}
+
+function useWaterHint() { showToast('💡 Fix the taps with ❗ first!'); }
+
+function fixAllTaps() {
+  tapStates.fill(false);
+  state.waterSaved += 10;
+  document.getElementById('water-saved').textContent = state.waterSaved + ' L';
+  renderTaps();
+  showToast('🔧 All taps fixed by Fix All! 🎉');
+  addCoins(30);
+  addPlanetHealth(15);
+  checkBadge('Water Saver', '💧');
+}
+
+function startWaterTimer() {
+  if (state.waterTimer) clearInterval(state.waterTimer);
+  state.waterSeconds = 45;
+  state.waterTimer = setInterval(() => {
+    state.waterSeconds--;
+    const m = String(Math.floor(state.waterSeconds / 60)).padStart(2, '0');
+    const s = String(state.waterSeconds % 60).padStart(2, '0');
+    const el = document.getElementById('water-timer');
+    if (el) el.textContent = `${m}:${s}`;
+    if (state.waterSeconds <= 0) {
+      clearInterval(state.waterTimer);
+      showToast("⏰ Time's up! Game over.");
+    }
+  }, 1000);
+}
+
+// ─── ENERGY HERO GAME ─────────────────────────────────────────────────
+function buyBuilding(name, cost) {
+  if (state.coins < cost) { showToast(`Not enough coins! Need 🪙 ${cost}`); return; }
+  addCoins(-cost); // Deduct coins using new shared logic
+  
+  state.townPower = Math.min(1000, state.townPower + 50);
+  document.getElementById('town-power-val').textContent = `${state.townPower} / 1000`;
+  document.getElementById('town-power-fill').style.width = (state.townPower / 10) + '%';
+  
+  if (name === 'Solar Panel') {
+    state.solarsBuilt = Math.min(state.missionCount, state.solarsBuilt + 1);
+    document.getElementById('mission-fill').style.width = (state.solarsBuilt / state.missionCount * 100) + '%';
+    document.getElementById('mission-prog').textContent = `${state.solarsBuilt} / ${state.missionCount}`;
+  }
+  
+  showToast(`✅ ${name} built! +50 power ⚡`);
+  
+  // Progress check
+  if (state.townPower >= 100) {
+    checkBadge('Energy Smart', '⚡');
+    addPlanetHealth(10); // Small planet health boost
+  }
+}
+
+function claimBonus() {
+  if (state.bonusClaimed) {
+    return; // Prevent multiple claims
+  }
+  addCoins(50);
+  state.bonusClaimed = true;
+  
+  // Update UI to prevent further clicking
+  const btn = document.getElementById('btn-claim-bonus');
+  btn.textContent = 'Claimed ✅';
+  btn.style.opacity = '0.5';
+  btn.style.pointerEvents = 'none';
+  btn.style.backgroundColor = 'var(--gray-400)';
+  btn.style.borderColor = 'var(--gray-700)';
+  btn.style.boxShadow = 'none';
+  
+  showToast('🎉 Bonus claimed! +50 🪙');
+}
+
+function selectTab(el) {
+  document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
